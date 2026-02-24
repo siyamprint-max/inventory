@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { format, subDays } from "date-fns";
 import { useDashboardStats } from "@/hooks/use-dashboard-stats";
 import { DateFilterModal } from "@/components/projects/date-filter-modal";
 import type { ProjectFilters } from "@/lib/types";
@@ -92,8 +93,8 @@ function StatCard({
 export default function DashboardPage() {
     const [filters, setFilters] = useState<Partial<ProjectFilters>>({
         dateField: "created_at",
-        dateFrom: undefined, // Default can be changed to Today if requested, but "All Time" is standard
-        dateTo: undefined
+        dateFrom: format(new Date(), "yyyy-MM-dd"),
+        dateTo: format(new Date(), "yyyy-MM-dd")
     });
 
     const { data: stats, isLoading, error } = useDashboardStats(filters);
@@ -113,6 +114,29 @@ export default function DashboardPage() {
         return params.toString();
     };
 
+    const getActiveDateRangeLabel = () => {
+        if (!filters.dateFrom && !filters.dateTo) return "All Time";
+
+        const from = filters.dateFrom;
+        const to = filters.dateTo;
+
+        if (from && to) {
+            if (from === to) {
+                const today = format(new Date(), "yyyy-MM-dd");
+                const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
+                if (from === today) return "Today";
+                if (from === yesterday) return "Yesterday";
+                return format(new Date(from), "MMM dd, yyyy");
+            }
+            return `${format(new Date(from), "MMM dd")} - ${format(new Date(to), "MMM dd")}`;
+        }
+
+        if (from) return `From ${format(new Date(from), "MMM dd")}`;
+        if (to) return `Until ${format(new Date(to), "MMM dd")}`;
+
+        return "Custom Range";
+    };
+
     return (
         <div className="space-y-8">
             {/* Page Header */}
@@ -124,8 +148,11 @@ export default function DashboardPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-muted-foreground mr-2">
+                        Showing: {getActiveDateRangeLabel()}
+                    </span>
                     <DateFilterModal
-                        filters={filters}
+                        filters={filters as ProjectFilters}
                         onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
                         onClear={() => setFilters({ dateField: "created_at" })}
                     />

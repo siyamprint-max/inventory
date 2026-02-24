@@ -14,6 +14,7 @@ import {
     Calendar,
     FolderKanban,
     Plus,
+    Eye,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,14 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
 
 export default function CustomerDetailPage({
     params,
@@ -120,155 +129,177 @@ export default function CustomerDetailPage({
                 </div>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-                {/* Contact Info */}
+            <div className="grid gap-6 md:grid-cols-1">
+                {/* Overview */}
                 <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">Contact Information</CardTitle>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-base">Customer Overview</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                                <Phone className="h-4 w-4 text-muted-foreground" />
+                        {/* Contact Info Row */}
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="flex items-center gap-2">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted shrink-0">
+                                    <Phone className="h-4 w-4 text-muted-foreground" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-muted-foreground">Mobile</p>
+                                    <p className="text-sm font-medium truncate">{customer.mobile}</p>
+                                </div>
                             </div>
-                            <div>
-                                <p className="text-sm text-muted-foreground">Mobile</p>
-                                <p className="font-medium">{customer.mobile}</p>
+
+                            {customer.email && (
+                                <div className="flex items-center gap-2">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted shrink-0">
+                                        <Mail className="h-4 w-4 text-muted-foreground" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-xs text-muted-foreground">Email</p>
+                                        <p className="text-sm font-medium truncate">{customer.email}</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {customer.address && (
+                                <div className="flex items-center gap-2">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted shrink-0">
+                                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-xs text-muted-foreground">Address</p>
+                                        <p className="text-sm font-medium truncate">{customer.address}</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted shrink-0">
+                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-muted-foreground">Added on</p>
+                                    <p className="text-sm font-medium truncate">{formatDate(customer.created_at)}</p>
+                                </div>
                             </div>
                         </div>
 
-                        {customer.email && (
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                                    <Mail className="h-4 w-4 text-muted-foreground" />
+                        {/* Additional Info Row */}
+                        {(customer.added_by || customer.referred_by || customer.details) && (
+                            <>
+                                <Separator />
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                    <div className="space-y-1">
+                                        {customer.added_by && (
+                                            <div>
+                                                <span className="text-muted-foreground">Added by: </span>
+                                                <span className="font-medium">{customer.added_by}</span>
+                                            </div>
+                                        )}
+                                        {customer.referred_by && (
+                                            <div>
+                                                <span className="text-muted-foreground">Referred by: </span>
+                                                <span className="font-medium">{customer.referred_by}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                    {customer.details && (
+                                        <div>
+                                            <span className="text-muted-foreground">Notes: </span>
+                                            <span className="text-muted-foreground italic whitespace-pre-wrap">
+                                                {customer.details}
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Email</p>
-                                    <p className="font-medium">{customer.email}</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {customer.address && (
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                                    <MapPin className="h-4 w-4 text-muted-foreground" />
-                                </div>
-                                <div>
-                                    <p className="text-sm text-muted-foreground">Address</p>
-                                    <p className="font-medium">{customer.address}</p>
-                                </div>
-                            </div>
+                            </>
                         )}
 
                         <Separator />
 
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                                <Calendar className="h-4 w-4 text-muted-foreground" />
-                            </div>
-                            <div>
-                                <p className="text-sm text-muted-foreground">Added on</p>
-                                <p className="font-medium">{formatDate(customer.created_at)}</p>
-                            </div>
-                        </div>
-
-                        {customer.added_by && (
-                            <div className="text-sm">
-                                <span className="text-muted-foreground">Added by: </span>
-                                <span>{customer.added_by}</span>
-                            </div>
-                        )}
-                        {customer.referred_by && (
-                            <div className="text-sm">
-                                <span className="text-muted-foreground">Referred by: </span>
-                                <span>{customer.referred_by}</span>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Statistics */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">Statistics</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                        {/* Compact Statistics */}
                         <div className="grid grid-cols-3 gap-4 text-center">
-                            <div className="p-4 rounded-lg bg-violet-50 dark:bg-violet-900/20">
-                                <p className="text-2xl font-bold text-violet-600 dark:text-violet-400">
+                            <div className="p-2 rounded-lg bg-violet-50 dark:bg-violet-900/20">
+                                <p className="text-lg font-bold text-violet-600 dark:text-violet-400">
                                     {customer.total_projects}
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">Total</p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Total</p>
                             </div>
-                            <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20">
-                                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                            <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20">
+                                <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
                                     {customer.running_projects}
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">Active</p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Active</p>
                             </div>
-                            <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-                                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                            <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
+                                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                                     {customer.completed_projects}
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">Done</p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Done</p>
                             </div>
                         </div>
-
-                        {customer.details && (
-                            <>
-                                <Separator className="my-4" />
-                                <div>
-                                    <p className="text-sm font-medium mb-2">Notes</p>
-                                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                        {customer.details}
-                                    </p>
-                                </div>
-                            </>
-                        )}
                     </CardContent>
                 </Card>
+            </div>
 
-                {/* Projects List */}
-                <Card className="lg:col-span-1">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                        <div>
-                            <CardTitle className="text-lg">Projects</CardTitle>
-                            <CardDescription>Recent projects for this customer</CardDescription>
+            {/* Projects List Full Width  */}
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                    <div>
+                        <CardTitle className="text-lg">Projects</CardTitle>
+                        <CardDescription>All projects for this customer</CardDescription>
+                    </div>
+                    <FolderKanban className="h-5 w-5 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    {projectsLoading ? (
+                        <div className="space-y-3">
+                            {[1, 2, 3].map((i) => (
+                                <Skeleton key={i} className="h-12 w-full" />
+                            ))}
                         </div>
-                        <FolderKanban className="h-5 w-5 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        {projectsLoading ? (
-                            <div className="space-y-3">
-                                {[1, 2, 3].map((i) => (
-                                    <Skeleton key={i} className="h-20 w-full" />
-                                ))}
-                            </div>
-                        ) : projects?.length === 0 ? (
-                            <div className="text-center py-8 text-muted-foreground">
-                                <p>No projects yet</p>
-                                <Button variant="link" asChild className="mt-2">
-                                    <Link href={`/projects/new?customer=${id}`}>
-                                        Create first project
-                                    </Link>
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {projects?.slice(0, 5).map((project) => (
-                                    <Link
-                                        key={project.id}
-                                        href={`/projects/${project.id}`}
-                                        className="block p-3 rounded-lg border hover:border-primary/50 hover:bg-accent/50 transition-colors"
-                                    >
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-medium truncate">{project.title}</p>
-                                                <div className="flex items-center gap-2 mt-1">
+                    ) : projects?.length === 0 ? (
+                        <div className="text-center py-8 text-muted-foreground">
+                            <p>No projects yet</p>
+                            <Button variant="link" asChild className="mt-2">
+                                <Link href={`/projects/new?customer=${id}`}>
+                                    Create first project
+                                </Link>
+                            </Button>
+                        </div>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[60px]">Sl. No.</TableHead>
+                                        <TableHead>Invoice</TableHead>
+                                        <TableHead>Project</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Start Date</TableHead>
+                                        <TableHead>Delivery Date</TableHead>
+                                        <TableHead className="text-right">Amount</TableHead>
+                                        <TableHead className="w-[70px]"></TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {projects?.map((project, index) => (
+                                        <TableRow key={project.id}>
+                                            <TableCell className="font-medium text-muted-foreground">
+                                                {index + 1}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline">
+                                                    #{project.invoice_no}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <p className="font-medium">{project.title}</p>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex flex-col gap-1 items-start">
                                                     <Badge
                                                         variant="secondary"
-                                                        className={`text-xs ${getStatusColor(project.status)}`}
+                                                        className={getStatusColor(project.status)}
                                                     >
                                                         {project.status}
                                                     </Badge>
@@ -279,32 +310,43 @@ export default function CustomerDetailPage({
                                                         {project.priority}
                                                     </Badge>
                                                 </div>
-                                            </div>
-                                            <div className="text-right text-sm">
-                                                <p className="font-medium">
-                                                    {formatCurrency(project.total_cost)}
-                                                </p>
-                                                {project.pending_amount > 0 && (
-                                                    <p className="text-xs text-amber-600">
-                                                        Due: {formatCurrency(project.pending_amount)}
+                                            </TableCell>
+                                            <TableCell>
+                                                {project.start_date ? formatDate(project.start_date) : "-"}
+                                            </TableCell>
+                                            <TableCell>
+                                                {project.end_date ? formatDate(project.end_date) : "-"}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <div className="space-y-0.5">
+                                                    <p className="font-medium">
+                                                        {formatCurrency(project.total_cost)}
                                                     </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </Link>
-                                ))}
-                                {projects && projects.length > 5 && (
-                                    <Button variant="ghost" className="w-full" asChild>
-                                        <Link href={`/projects?customer=${id}`}>
-                                            View all {projects.length} projects
-                                        </Link>
-                                    </Button>
-                                )}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+                                                    <p className="text-xs text-emerald-600">
+                                                        Paid: {formatCurrency(project.paid_amount)}
+                                                    </p>
+                                                    {project.pending_amount > 0 && (
+                                                        <p className="text-xs text-amber-600">
+                                                            Due: {formatCurrency(project.pending_amount)}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Button variant="ghost" size="icon" asChild>
+                                                    <Link href={`/projects/${project.id}`}>
+                                                        <Eye className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
     );
 }

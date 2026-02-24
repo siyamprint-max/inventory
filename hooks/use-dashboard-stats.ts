@@ -51,11 +51,11 @@ export function useDashboardStats(filters: Partial<ProjectFilters>) {
             projectsQuery = applyDateFilter(projectsQuery);
             const { count: totalProjects } = await projectsQuery;
 
-            // 3. Pending Projects (Pending, Ongoing, Paused)
+            // 3. Pending Projects (Pending only)
             let pendingProjectsQuery = supabase
                 .from("projects")
                 .select("*", { count: "exact", head: true })
-                .in("status", ["pending", "ongoing", "paused"]);
+                .eq("status", "pending");
             pendingProjectsQuery = applyDateFilter(pendingProjectsQuery);
             const { count: pendingProjects } = await pendingProjectsQuery;
 
